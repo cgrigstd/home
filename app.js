@@ -35,6 +35,44 @@ function safeUrl(url){
   try { const u = new URL(url, window.location.origin); return (u.protocol==="http:"||u.protocol==="https:")?url:""; } catch{ return ""; }
 }
 
+function setNameFit(id, text){
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.textContent = "";
+  [...(text || "")].forEach(ch => {
+    const span = document.createElement("span");
+    span.textContent = ch === " " ? "\u00A0" : ch;
+    el.appendChild(span);
+  });
+  el.setAttribute("aria-label", text || "");
+}
+
+function setRoleFit(id, text, maxChars){
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.textContent = "";
+  const words = (text || "").split(/\s+/).filter(Boolean);
+  const lines = [];
+  let cur = "";
+  words.forEach(w => {
+    if(cur && (cur + " " + w).length > maxChars){ lines.push(cur); cur = w; }
+    else cur = cur ? cur + " " + w : w;
+  });
+  if(cur) lines.push(cur);
+  lines.forEach(line => {
+    const div = document.createElement("div");
+    div.className = "name-fit";
+    [...line].forEach(ch => {
+      const span = document.createElement("span");
+      span.textContent = ch === " " ? "\u00A0" : ch;
+      div.appendChild(span);
+    });
+    div.setAttribute("aria-label", line);
+    el.appendChild(div);
+  });
+  el.setAttribute("aria-label", text || "");
+}
+
 const tabs = [
   { id:"showcase",     label:"Showcase",     dot:"green" },
   { id:"demo",         label:"Demo Reel",    dot:"green" },
@@ -51,10 +89,10 @@ async function init(){
   const data = await loadData();
   const p = data.profile;
 
-  document.getElementById("heroName").textContent = p.name;
-  document.getElementById("heroLastName").textContent = p.lastname;
+  setNameFit("heroName", p.name);
+  setNameFit("heroLastName", p.lastname);
   document.getElementById("heroDescription").textContent = p.description;
-  document.getElementById("heroRole").textContent = p.area;
+  setRoleFit("heroRole", p.area, 16);
   document.getElementById("footerLocation").textContent = "Location: " + p.location;
   document.getElementById("profileImage").src = p.profileImage;
 
